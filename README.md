@@ -1,6 +1,6 @@
 # p2-riscv-soc: a RISC-V SoC with C firmware, verified against a golden model
 
-A small system-on-chip for the Digilent Basys 3 (Artix-7). It contains:
+A small system-on-chip for the Digilent Nexys A7-100T (Artix-7 XC7A100T). It contains:
 - a 5-stage pipelined RV32IM core with machine-mode CSRs, traps and
   interrupts;
 - 64 KB of on-chip RAM;
@@ -67,15 +67,18 @@ under `build/` (gitignored), and each doc says how to rerun.
 | sky130 place and route (core) | OpenROAD RTL-to-GDS at 10 ns: 119.8 MHz signoff, 25.7k cells, 0.43 mm^2 die, 22.5 mW; 0 DRC, antenna or slew/cap violations (pd/README.md) |
 | DFT | Scan chain plus SAT-based stuck-at ATPG on the core, 98.4% of 117,684 collapsed faults with 3,881 patterns; peripherals 93.6 to 99.3%; chains verified in simulation (dft/README.md) |
 | Performance model | C++ model, calibrated on directed tests. It predicts held-out programs and CoreMark within 0.6% of RTL cycles at about 70 M instructions/s (docs/perf_model.md). |
-| Artix-7, Basys 3 (Vivado 2026.1) | Full SoC with the accelerator (`ACCEL=1`) fits the XC7A35T and meets timing: SoC clock 62.5 MHz with +1.11 ns (about 67 MHz), accelerator clock 50 MHz with +3.73 ns, JTAG met, hold met; 0 DRC, bitstream written. 14.5k LUTs (70%), 8.8k FFs, 56 of 90 DSP48, 21 BRAM tiles (evidence/vivado_basys3_accel/). |
-| Artix-7 (openXC7: yosys + nextpnr) | Same SoC routes at 65.3 MHz SoC / 72.9 MHz accelerator with 15.3k LUTs and 72 DSP48 (the 16 MAC multipliers mapped to LUTs so the route converges). Without the accelerator: 5.1k LUTs, 65.5 MHz. |
+| Artix-7 XC7A35T, earlier target (Vivado 2026.1) | Full SoC with the accelerator (`ACCEL=1`) fits the XC7A35T and meets timing: SoC clock 62.5 MHz with +1.11 ns (about 67 MHz), accelerator clock 50 MHz with +3.73 ns, JTAG met, hold met; 0 DRC, bitstream written. 14.5k LUTs (70%), 8.8k FFs, 56 of 90 DSP48, 21 BRAM tiles (evidence/vivado_xc7a35t_accel/). |
+| Artix-7 XC7A35T, earlier target (openXC7: yosys + nextpnr) | Same SoC routes at 65.3 MHz SoC / 72.9 MHz accelerator with 15.3k LUTs and 72 DSP48 (the 16 MAC multipliers mapped to LUTs so the route converges). Without the accelerator: 5.1k LUTs, 65.5 MHz. |
+| Artix-7 Nexys A7-100T (openXC7) | Full SoC with the accelerator (`ACCEL=1 bash fpga/openxc7/build.sh`, xc7a100tcsg324-1, 2026-12-07): routes, nextpnr timing met at SoC 62.5 MHz (74.1 MHz max) and accelerator 50 MHz; 20.7k LUTs (16%), 8.7k FFs, 88 of 240 DSP48, 22 BRAM; 3.8 MB bitstream. nextpnr estimate only; no Vivado run for this part, not run on a board. |
 
-<p align="center"><img src="docs/img/fpga_floorplan_basys3.png" width="640" alt="Vivado placement on the XC7A35T coloured by block"></p>
+<p align="center"><img src="docs/img/fpga_floorplan_xc7a35t.png" width="640" alt="Vivado placement on the XC7A35T coloured by block"></p>
 
-<sub>Vivado placement of the full SoC on the Basys 3's XC7A35T: logic slices, DSPs (diamonds) and block RAMs coloured by the block that uses them (`scripts/fpga_floorplan.tcl`, `scripts/fpga_floorplan.py`).</sub>
+<sub>Vivado placement of the full SoC on an XC7A35T: logic slices, DSPs (diamonds) and block RAMs coloured by the block that uses them (`scripts/fpga_floorplan.tcl`, `scripts/fpga_floorplan.py`).</sub>
 
-Not done: running on the board. The Vivado bitstream is built (`ACCEL=1
-vivado -mode batch -source fpga/build.tcl -tclargs build/sw/board/board.hex`). The board firmware (`make board`) is checked in simulation by decoding
+Not done: running on the board. The target board is the Nexys A7-100T. The
+Vivado numbers above are from an earlier build on a smaller XC7A35T and are
+redone for the 100T (`ACCEL=1 vivado -mode batch -source fpga/build.tcl
+-tclargs build/sw/board/board.hex`). The board firmware (`make board`) is checked in simulation by decoding
 the UART pin: three accelerator runs with 0 mismatches, then PASS. The FPGA-only parts (BSCANE2 JTAG, BUFGCE clock gate) are linted and
 elaborated against the Xilinx cell library but not simulated. Nothing here
 is taped out.
@@ -98,7 +101,7 @@ make periph   # bus/peripheral tests, protocol-checker negatives, formal
 make soc      # full SoC vs the ISS on every program
 make rand N=100
 make socdbg   # JTAG / core hold / BIST / clock gate: lint, latch check, formal, SoC tests
-make board    # Basys 3 firmware: accelerator results decoded off the UART pin in simulation
+make board    # Board firmware (Nexys A7): accelerator results decoded off the UART pin in simulation
 make speedup  # accelerator vs software cycle counts on the SoC (mcycle)
 python3 scripts/speedup_plot.py [log]  # the speedup chart in docs/img
 make -C sw coremark            # then see docs/coremark.md
@@ -129,5 +132,5 @@ bash formal/riscv-formal/run.sh -j8
 | `pd/` | OpenROAD place and route |
 | `dft/` | scan insertion and ATPG |
 | `synth/` | sky130 synthesis + STA, Artix-7 resource count |
-| `fpga/` | Basys 3 top, constraints, Vivado and openXC7 build scripts |
+| `fpga/` | Board top (`board_top`), Nexys A7-100T constraints, Vivado and openXC7 build scripts |
 | `docs/` | spec.md (the contract between blocks), coremark.md, perf_model.md |

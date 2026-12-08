@@ -1,7 +1,7 @@
 // FPGA-only: reach jtag_obi_master through the 7-series BSCANE2 primitive,
-// so the Basys 3 USB-JTAG cable (the one Vivado programs with) can drive the
+// so the board's USB-JTAG cable (the one Vivado programs with) can drive the
 // debug transport. Select it with the Xilinx USER<JTAG_CHAIN> instruction
-// (USER4 = IR 6'h23 on the XC7A35T, 6-bit IR) instead of jtag_tap's USER_IR;
+// (USER4 = IR 6'h23 on the XC7A100T, 6-bit IR) instead of jtag_tap's USER_IR;
 // the 66-bit DR protocol is unchanged (rtl/debug/README.md).
 //
 // UNTESTED on a board: compiled only for the FPGA (FPGA_XC7 defined; not

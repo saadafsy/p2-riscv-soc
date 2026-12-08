@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// basys3_top: soc_top on the Digilent Basys 3. One MMCM (VCO = 100 MHz * 10)
+// board_top: soc_top on the Digilent Nexys A7-100T. One MMCM (VCO = 100 MHz * 10)
 // makes both clocks: the SoC at 1000 / 16 = 62.5 MHz (CLK_HZ must match) and
 // the accelerator at 1000 / 20 = 50 MHz. The design treats them as unrelated
 // (the CDC FIFOs assume nothing). The SoC is below its 100 MHz ASIC target
@@ -10,10 +10,9 @@
 // JTAG debug master is on the USB-JTAG cable through BSCANE2 (USER4); the
 // accelerator clock is gated by a BUFGCE inside soc_top (clk_gate).
 // ACCEL_EN defaults to 0 here (a smaller, faster build). With ACCEL_EN = 1
-// the full SoC uses about 15.3k LUTs and 88 DSP48s, 98% of the XC7A35T's
-// 90, which nextpnr could not route; the build scripts' ACCEL=1 option maps
-// the 16 MAC multipliers to LUTs (72 DSPs), and that build routes.
-module basys3_top #(
+// the full SoC uses about 15.3k LUTs and 88 DSP48s (of the XC7A100T's 240);
+// the build scripts' ACCEL=1 option builds it.
+module board_top #(
     // verilog_lint: waive explicit-parameter-storage-type
     parameter     INIT_FILE = "firmware.hex",
     parameter int CLK_HZ    = 62_500_000,

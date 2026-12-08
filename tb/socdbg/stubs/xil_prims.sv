@@ -1,5 +1,5 @@
 // Lint-only stand-ins for the Xilinx 7-series primitives used by
-// fpga/basys3_top.sv, rtl/debug/bscan_jtag_xilinx.sv and rtl/clk/clk_gate.sv
+// fpga/board_top.sv, rtl/debug/bscan_jtag_xilinx.sv and rtl/clk/clk_gate.sv
 // (FPGA_XC7). Ports and parameters as in UG953; behaviour is not modeled.
 // verilator lint_off UNUSEDSIGNAL
 // verilator lint_off UNUSEDPARAM

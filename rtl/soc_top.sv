@@ -18,7 +18,7 @@ module soc_top #(
     parameter bit JTAG_BSCAN     = 1'b0,
     parameter int BIST_NBG       = 1,
     // 0: no accelerator (the 0x2000_0000 range then reads 0 and drops writes,
-    // like any unmapped range); for FPGAs too small for it, e.g. the Basys 3.
+    // like any unmapped range); for FPGAs too small for it.
     parameter bit ACCEL_EN       = 1'b1
 ) (
     input  logic        clk,

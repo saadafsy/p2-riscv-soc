@@ -6,7 +6,7 @@
 | `jtag_obi_master.sv` | 66-bit debug DR, single OBI word transactions | tck + clk |
 | `cdc_req_ack.sv` | toggle request/acknowledge handshake, 2-flop synchronizers | tck + clk |
 | `jtag_debug.sv` | `jtag_tap` + `jtag_obi_master`, for JTAG on board pins | tck + clk |
-| `bscan_jtag_xilinx.sv` | `BSCANE2` + `jtag_obi_master`, for the Basys 3 USB-JTAG (`FPGA_XC7` only, **untested on a board**) | tck + clk |
+| `bscan_jtag_xilinx.sv` | `BSCANE2` + `jtag_obi_master`, for the Nexys A7 USB-JTAG (`FPGA_XC7` only, **untested on a board**) | tck + clk |
 
 Integrated in `soc_top` (docs/spec.md section 13.1): the OBI master port
 (spec section 4: word accesses, `be = 4'hF`, one outstanding transaction) is
@@ -14,7 +14,7 @@ master 1 of `rtl/bus/obi_arb2.sv`, which shares `obi_decoder` with the core
 data port (round-robin). It reaches RAM, every APB peripheral (including
 SYSCTL: core hold, BIST, accelerator clock gate) and the accelerator.
 `soc_top` uses `jtag_debug` on its `tck/tms/tdi/tdo/trst` pins, or
-`bscan_jtag_xilinx` with `JTAG_BSCAN = 1` (the Basys 3 top does). The
+`bscan_jtag_xilinx` with `JTAG_BSCAN = 1` (the board top does). The
 transport's `clk`-side reset is the `soc_top` port `dbg_rst` (see Resets
 below); the board top drives it from the MMCM lock only, not from btnC.
 
@@ -109,11 +109,11 @@ handshake loses or replays one request if only one side is reset while a
 toggle is set. Do not drive `rst` of this block from a debugger-controlled
 or button reset. Test-Logic-Reset does not reset the handshake.
 
-## Basys 3 (BSCANE2)
+## Nexys A7 (BSCANE2)
 
 `bscan_jtag_xilinx` replaces `jtag_tap` with the FPGA's own TAP: select the
 debug DR with the Xilinx USER4 instruction (6-bit IR `0x23` on the
-XC7A35T, `JTAG_CHAIN = 4`) instead of `0x18`; the 66-bit protocol is the
+XC7A100T, `JTAG_CHAIN = 4`) instead of `0x18`; the 66-bit protocol is the
 same. It is compiled only for the FPGA (define `FPGA_XC7`, set by
 `fpga/build.tcl` and `fpga/openxc7/build.sh`), linted against primitive
 stubs (`tb/socdbg/lint.sh`), and has not been simulated or run on a board.

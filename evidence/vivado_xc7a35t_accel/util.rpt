@@ -4,7 +4,7 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanc
 | Date         : Mon Nov  9 20:10:57 2026
 | Host         : LAPTOP-C9QDBNN6 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file build/fpga_accel/util.rpt
-| Design       : basys3_top
+| Design       : board_top
 | Device       : xc7a35tcpg236-1
 | Speed File   : -1
 | Design State : Routed

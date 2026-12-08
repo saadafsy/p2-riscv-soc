@@ -2,7 +2,7 @@
 #   make -C sw              all ISA tests and C programs
 #   make -C sw isa | c      one group
 #   make -C sw hello        one program
-#   make -C sw board        attn_test for the Basys 3 (prints on the UART)
+#   make -C sw board        attn_test for the Nexys A7 (prints on the UART)
 #   make -C sw asm SRC=/abs/prog.S NAME=foo   any standalone assembly file
 TOOLS  ?= $(HOME)/tools/riscv/bin
 CC      = $(TOOLS)/riscv32-unknown-elf-clang

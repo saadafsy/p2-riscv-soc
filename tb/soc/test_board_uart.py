@@ -1,6 +1,6 @@
 """Board firmware on the UART pin: runs build/sw/board/board.hex (make -C sw
 board) on soc_top, decodes uart_tx as 8N1 serial and checks that the text a
-terminal on the Basys 3 would show ends in "attn_test: PASS".
+terminal on the Nexys A7 would show ends in "attn_test: PASS".
 
     make board            (from the repo root)
     BOARD_HEX=<other.hex> runs another image; the sim-only attn_test must fail.

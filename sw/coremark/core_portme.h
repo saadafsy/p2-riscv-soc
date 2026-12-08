@@ -43,7 +43,7 @@ typedef ee_u32 CORE_TICKS;
 #define MAIN_HAS_NOARGC 1
 #define MAIN_HAS_NORETURN 0
 
-// Clock the tick counts are converted with (100 MHz Basys 3 board clock).
+// Clock the tick counts are converted with (100 MHz Nexys A7 board clock).
 #ifndef CLOCK_HZ
 #define CLOCK_HZ 100000000u
 #endif

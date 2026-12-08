@@ -1,5 +1,5 @@
 // Board-pin JTAG debug port: jtag_tap + jtag_obi_master. Use this when TCK,
-// TMS, TDI and TDO come from pins; on the Basys 3 USB-JTAG use
+// TMS, TDI and TDO come from pins; on the board's USB-JTAG use
 // bscan_jtag_xilinx instead (the FPGA's own TAP replaces jtag_tap).
 module jtag_debug #(
   parameter logic [31:0] IDCODE  = 32'h1050_2001,

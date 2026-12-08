@@ -27,7 +27,7 @@ CoreMark's own CRC check found no error. Whole run including setup and output:
 
 Timer: TIMER `mtime` low word, one tick per clock cycle, read in
 `start_time`/`stop_time`, so ticks are core cycles (memory has no wait states:
-code and data in the on-chip RAM). At the Basys 3's 100 MHz that would be
+code and data in the on-chip RAM). At the board's 100 MHz that would be
 about 226 iterations/s with M; the run was not done on the board.
 
 ## How to reproduce

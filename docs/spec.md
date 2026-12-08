@@ -1,6 +1,6 @@
 # p2-riscv-soc: specification
 
-A small RISC-V SoC for the Digilent Basys 3 (Artix-7 XC7A35T, 100 MHz
+A small RISC-V SoC for the Digilent Nexys A7-100T (Artix-7 XC7A100T, 100 MHz
 board clock): a 5-stage pipelined RV32IM core with machine-mode CSRs and
 interrupts, on-chip RAM, an OBI interconnect, an AMBA APB peripheral bus
 (UART, GPIO, timer, simulation control), C firmware built with clang, and
@@ -124,7 +124,7 @@ an interrupt or trap; `rvfi_order` counts from 0; `rd_addr` is 0 when
 nothing is written; masks are byte masks of the access. `rvfi_pc_wdata`
 is the next pc in program order.
 
-Targets: CPI close to 1 on straight-line code; 100 MHz on the Basys 3
+Targets: CPI close to 1 on straight-line code; 100 MHz on the FPGA board
 is the goal, 50 MHz the minimum.
 
 ## 4. OBI (Open Bus Interface, OpenHW Group), the subset used here
@@ -250,7 +250,7 @@ rtl/debug/  JTAG TAP, debug transport (OBI master), CDC handshake, BSCANE2 wrapp
 rtl/dft/    mbist_marchc, bist_ram_mux
 rtl/clk/    clk_gate (ICG)
 rtl/soc_top.sv, rtl/soc.f (every SoC source outside rtl/core, soc_top last)
-fpga/       Basys 3 top, XDC, build scripts
+fpga/       board top, Nexys A7-100T XDC, build scripts
 model/      rv32_iss.py, random program generator
 sw/         common/, isa/, c/
 tb/         core/, periph/, soc/, accel/, debug/, dft/, socdbg/ (cocotb)
@@ -264,9 +264,9 @@ N = 4..64 in steps of 4, int8 Q1.6 in and out, bit-exact against p1
 `model/attn.py attn_fixed`) as a memory-mapped peripheral at 0x2000_0000.
 `soc_top` parameter `ACCEL_EN` (default 1) can leave the accelerator out:
 0x2000_0000 then behaves like any unmapped range (reads 0, writes
-dropped) and the accelerator interrupt is 0. The Basys 3 top defaults to 0
-(smaller, faster builds); the full SoC also fits the XC7A35T (15.3k LUTs,
-72 of its 90 DSP48 slices with the MAC multipliers in LUTs) and is built
+dropped) and the accelerator interrupt is 0. The board top defaults to 0
+(smaller, faster builds); the full SoC fits the XC7A100T of the Nexys A7
+(240 DSP48) and is built
 with ACCEL=1 (fpga/openxc7/build.sh, fpga/build.tcl).
 
 Sources: `rtl/accel/p1/` holds p1's `mac_unit`, `matmul_tile`,
@@ -353,8 +353,8 @@ side. `soc_top` ports: `tck`, `trst`, `tms`, `tdi`, `tdo`, `tdo_oe`, and
 come from the same power-on event and never from a button or a
 debugger-controlled reset (a toggle handshake reset on one side only can
 replay or drop a request); in simulation `dbg_rst` is tied to `rst`. With
-parameter `JTAG_BSCAN = 1` (Basys 3, define `FPGA_XC7`) the transport sits
-behind the FPGA's BSCANE2 (Xilinx USER4, IR 0x23 on the XC7A35T) instead of
+parameter `JTAG_BSCAN = 1` (Nexys A7, define `FPGA_XC7`) the transport sits
+behind the FPGA's BSCANE2 (Xilinx USER4, IR 0x23 on the XC7A100T) instead of
 `jtag_tap`, and the pin inputs are unused.
 
 `obi_arb2` sits between the masters and `obi_decoder`:
