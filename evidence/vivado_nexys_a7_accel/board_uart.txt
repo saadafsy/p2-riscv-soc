@@ -1,4 +1,51 @@
+Nexys A7-100T, SoC 62.5 MHz, accelerator 50 MHz, 2026-12-22.
+attn_test is in the bitstream; the other three programs were loaded over JTAG.
+
+--- fpga/jtag_debug.tcl
+JTAG PASS: IDs, timer, GPIO, 512 random RAM words written and read back with the core running
+BIST PASS: March C- over 64 KB, RAM left at zero
+LOAD PASS: speedup_board.hex, 2373 words written and verified in 25153 ms
+LOAD PASS: cm_im.hex, 3561 words written and verified in 38910 ms
+LOAD PASS: cm_i.hex, 3819 words written and verified in 38141 ms
+
+--- UART
 attn_test: N=4 poll, 64 bytes, 0 mismatches, 173 accel cycles (expected 173)
 attn_test: N=16 irq, 256 bytes, 0 mismatches, 881 accel cycles (expected 881)
 attn_test: N=64 poll, 1024 bytes, 0 mismatches, 6593 accel cycles (expected 6593)
 attn_test: PASS
+speedup: N=16 load 9277 + compute 1154 + read 6107 = 16538 cycles accel, 175879 cycles software, x10.63, 0 mismatches
+speedup: N=64 load 36925 + compute 8291 + read 24347 = 69563 cycles accel, 1549997 cycles software, x22.28, 0 mismatches
+2K performance run parameters for coremark.
+CoreMark Size    : 666
+Total ticks      : 882302475
+Total time (secs): 14
+Iterations/Sec   : 142
+Iterations       : 2000
+Compiler version : clang 22.1.7 (https://github.com/lowRISC/llvm-project.git b91fb1e6357b2d262089e4b0bf857abd779f1a00)
+Compiler flags   : -O2 -march=rv32im_zicsr
+Memory location  : STACK
+seedcrc          : 0xe9f5
+[0]crclist       : 0xe714
+[0]crcmatrix     : 0x1fd7
+[0]crcstate      : 0x8e3a
+[0]crcfinal      : 0x4983
+Correct operation validated. See README.md for run and reporting rules.
+p2: cycles 882302475, instructions 598204103, iterations 2000
+p2: CoreMark/MHz 2.266 (not an official score)
+2K performance run parameters for coremark.
+CoreMark Size    : 666
+Total ticks      : 1039645575
+Total time (secs): 16
+Iterations/Sec   : 62
+Iterations       : 1000
+Compiler version : clang 22.1.7 (https://github.com/lowRISC/llvm-project.git b91fb1e6357b2d262089e4b0bf857abd779f1a00)
+Compiler flags   : -O2 -march=rv32i_zicsr
+Memory location  : STACK
+seedcrc          : 0xe9f5
+[0]crclist       : 0xe714
+[0]crcmatrix     : 0x1fd7
+[0]crcstate      : 0x8e3a
+[0]crcfinal      : 0xd340
+Correct operation validated. See README.md for run and reporting rules.
+p2: cycles 1039645575, instructions 716016347, iterations 1000
+p2: CoreMark/MHz 0.961 (not an official score)

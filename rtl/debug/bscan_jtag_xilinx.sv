@@ -4,8 +4,8 @@
 // (USER4 = IR 6'h23 on the XC7A100T, 6-bit IR) instead of jtag_tap's USER_IR;
 // the 66-bit DR protocol is unchanged (rtl/debug/README.md).
 //
-// UNTESTED on a board: compiled only for the FPGA (FPGA_XC7 defined; not
-// XILINX_FPGA, which p1's RTL uses for its XPM ROM). Linted against stubs.
+// Compiled only for the FPGA (FPGA_XC7 defined; not XILINX_FPGA, which p1's
+// RTL uses for its XPM ROM). Tested on the Nexys A7 (fpga/jtag_debug.tcl).
 //
 // BSCANE2 CAPTURE/SHIFT/UPDATE fire for any DR scan; jtag_obi_master gates
 // them with SEL. The tck-domain flops get no reset here (trst tied low):

@@ -30,7 +30,8 @@ section 13).
 
 ## Results
 
-Numbers come from runs on 2026-11-09 of the code in this repo. The logs are
+Numbers come from runs of the code in this repo: simulation on 2026-11-09,
+board on 2026-12-22. The logs are
 under `build/` (gitignored), and each doc says how to rerun.
 
 ### Design
@@ -39,9 +40,9 @@ under `build/` (gitignored), and each doc says how to rerun.
 |---|---|
 | ISA | RV32IM + Zicsr, M-mode: 11 CSR groups, 6 trap causes, timer and external interrupts. Multiply takes 4 cycles in EX, divide 34. |
 | Pipeline | CPI 1.00 straight-line, 1.13 on the CRC-32 + matrix benchmark; load-use 1 stall, taken branch 2 |
-| CoreMark | 2.267 CoreMark/MHz with M, 0.962 without. RTL simulation, 2 iterations; not an official score (docs/coremark.md). |
+| CoreMark | 2.267 CoreMark/MHz with M (141.7 iterations/s at 62.5 MHz), 0.962 without. Timed runs of 14 s and 17 s on the Nexys A7, CRCs correct; RTL simulation gives the same figures. Not an official score (docs/coremark.md). |
 | Accelerator | p1's attention engine behind AXI4-Lite and gray-pointer async FIFOs, with clock gating (docs/spec.md sections 12-13) |
-| Speedup | Same attention problem, same data, outputs identical: 21.8x faster than hand-optimized C on the core at N = 64 (71,215 vs 1,549,997 CPU cycles), 10.4x at N = 16. Wall time in CPU cycles (mcycle), SoC simulation with the core at 100 MHz and the accelerator at 73 MHz. The compute itself is 9,083 cycles (about 170x); 87% of the accelerator time is moving Q/K/V in and results out over AXI4-Lite one word at a time (`make speedup`). |
+| Speedup | Same attention problem, same data, outputs identical: 22.3x faster than hand-optimized C on the core at N = 64 (69,563 vs 1,549,997 CPU cycles), 10.6x at N = 16. Wall time in CPU cycles (mcycle) on the Nexys A7, core at 62.5 MHz and accelerator at 50 MHz. The compute itself is 8,291 cycles (about 187x); 88% of the accelerator time is moving Q/K/V in and results out over AXI4-Lite one word at a time. The simulated SoC (100 and 73 MHz) gives 21.8x (`make speedup`). |
 | Debug and test | JTAG TAP (IEEE 1149.1) with an OBI master behind a round-robin arbiter; core hold for program loading; March C- BIST of the 64 KB RAM |
 
 ![accelerator vs software cycle counts](docs/img/speedup.png)
@@ -84,10 +85,13 @@ attn_test: N=64 poll, 1024 bytes, 0 mismatches, 6593 accel cycles (expected 6593
 attn_test: PASS
 ```
 
-Simulation checks the same text by decoding the UART pin. Not run on the board
-yet: CoreMark, JTAG debug and BIST. The FPGA-only parts (BSCANE2 JTAG, BUFGCE clock gate) are linted and
-elaborated against the Xilinx cell library but not simulated. Nothing here
-is taped out.
+Simulation checks the same text by decoding the UART pin. `fpga/jtag_debug.tcl`
+tests the rest on the board: the JTAG debug port through BSCANE2 (bus reads and
+writes while the core runs), the March C- BIST of the 64 KB RAM, and loading
+CoreMark and the speedup test over JTAG with every word read back. The BUFGCE
+clock gate has not been switched off on the board. Vivado estimates 0.28 W
+on-chip power (default activity, low confidence); it was not measured. Nothing
+here is taped out.
 
 ## Reproducing the results
 
@@ -111,6 +115,7 @@ make board    # Board firmware (Nexys A7): accelerator results decoded off the U
 make speedup  # accelerator vs software cycle counts on the SoC (mcycle)
 python3 scripts/speedup_plot.py [log]  # the speedup chart in docs/img
 make -C sw coremark            # then see docs/coremark.md
+vivado -mode batch -source fpga/jtag_debug.tcl -tclargs soc.bit prog.hex 20  # board: JTAG, BIST, load and run
 make perf                      # C++ model, refit and compare against the RTL
 make dft                       # scan chain + ATPG for the peripherals and the core
 bash pd/run_orfs.sh rv32_core  # place and route

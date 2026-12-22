@@ -1,6 +1,7 @@
 // CoreMark port for p2-riscv-soc (bare metal, no libc). Derived from the
 // barebones port in third_party/coremark (Apache-2.0, EEMBC).
-// Time base: TIMER mtime (one tick per clock cycle). Output: SIMCTRL PUTC.
+// Time base: TIMER mtime (one tick per clock cycle). Output: SIMCTRL PUTC,
+// or the UART with -DBOARD.
 #ifndef CORE_PORTME_H
 #define CORE_PORTME_H
 
@@ -43,7 +44,7 @@ typedef ee_u32 CORE_TICKS;
 #define MAIN_HAS_NOARGC 1
 #define MAIN_HAS_NORETURN 0
 
-// Clock the tick counts are converted with (100 MHz Nexys A7 board clock).
+// Clock the tick counts are converted with (the board build passes 62.5 MHz).
 #ifndef CLOCK_HZ
 #define CLOCK_HZ 100000000u
 #endif

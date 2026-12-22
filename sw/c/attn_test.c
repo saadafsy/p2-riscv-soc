@@ -279,15 +279,14 @@ static int speedup(int n) {
 #endif
 
 int main(void) {
-#ifdef SPEEDUP
-  printf_putchar = putchar_sim;
-  if (!accel_present()) return 1;
-  return speedup(16) + speedup(64);
-#endif
 #ifdef BOARD
   printf_putchar = putchar_uart;  // board build: results on the USB-UART
 #else
   printf_putchar = putchar_sim;   // simulation: SIMCTRL console only (fast)
+#endif
+#ifdef SPEEDUP
+  if (!accel_present()) return 1;
+  return speedup(16) + speedup(64);
 #endif
   if (!accel_present()) {
     printf("attn_test: no accelerator (ID 0x%08x), skipped\n", REG32(ACCEL_ID));

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Bar chart of the accelerator speedup for the README (docs/img/speedup.png).
 
-The cycle counts are the ones `make speedup` printed (mcycle, CPU cycles, SoC
-simulation with the core at 100 MHz and the accelerator at 73 MHz); pass a log
-from a new run to plot that instead:  python3 scripts/speedup_plot.py [speedup.log]
+The cycle counts are the ones the board printed (mcycle, Nexys A7, core at
+62.5 MHz, accelerator at 50 MHz); pass a log from another run, for example
+`make speedup`, to plot that instead:  python3 scripts/speedup_plot.py [speedup.log]
 """
 import pathlib
 import re
@@ -14,10 +14,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# N: (load, compute, read, software) from `make speedup`, 2026-11-09
-RUNS = {16: (9277, 1262, 6322, 175879), 64: (36925, 9083, 25207, 1549997)}
+# N: (load, compute, read, software) from evidence/vivado_nexys_a7_accel/board_uart.txt
+RUNS = {16: (9277, 1154, 6107, 175879), 64: (36925, 8291, 24347, 1549997)}
+where = "on the Nexys A7"
 if len(sys.argv) > 1:
-    RUNS = {}
+    RUNS, where = {}, pathlib.Path(sys.argv[1]).name
     pat = re.compile(r"N=(\d+) load (\d+) \+ compute (\d+) \+ read (\d+) = \d+ cycles accel, (\d+) cycles software")
     for m in pat.finditer(pathlib.Path(sys.argv[1]).read_text()):
         RUNS[int(m[1])] = tuple(int(x) for x in m.groups()[1:])
@@ -38,7 +39,7 @@ for ax, (n, (load, comp, read, sw)) in zip(axes, sorted(RUNS.items())):
     ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
 axes[0].set_ylabel("CPU cycles (mcycle)")
 axes[-1].legend(frameon=False, fontsize=8, loc="upper right")
-fig.suptitle("One attention head: software on the RV32IM core vs the accelerator (SoC simulation)", fontsize=10, x=0.02, ha="left")
+fig.suptitle(f"One attention head: software on the RV32IM core vs the accelerator ({where})", fontsize=10, x=0.02, ha="left")
 fig.tight_layout()
 out = ROOT / "docs" / "img" / "speedup.png"
 fig.savefig(out, facecolor="white")

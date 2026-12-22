@@ -47,7 +47,11 @@ secs_ret time_in_secs(CORE_TICKS ticks) { return ticks / CLOCK_HZ; }
 void portable_init(core_portable *p, int *argc, char *argv[]) {
   (void)argc;
   (void)argv;
+#ifdef BOARD
+  printf_putchar = putchar_uart;
+#else
   printf_putchar = putchar_sim;
+#endif
   if (sizeof(ee_ptr_int) != sizeof(ee_u8 *))
     ee_printf("ERROR! Please define ee_ptr_int to a type that holds a pointer!\n");
   if (sizeof(ee_u32) != 4) ee_printf("ERROR! Please define ee_u32 to a 32b unsigned type!\n");
@@ -56,7 +60,7 @@ void portable_init(core_portable *p, int *argc, char *argv[]) {
 
 // Called with &results[0].port; the CRC check result sits in the same struct.
 // Exit code 0 when the list, matrix and state CRCs matched the known values
-// (the "must run 10 s" rule is ignored here, it is a short simulation run).
+// (the "must run 10 s" rule is ignored here: simulation runs are short).
 void portable_fini(core_portable *p) {
   core_results *res = (core_results *)((char *)p - offsetof(core_results, port));
   ee_u32 ticks = get_time();

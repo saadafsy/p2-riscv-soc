@@ -91,18 +91,30 @@ $(BUILD)/board/board.elf: $(SW)/c/attn_test.c $(COMMON_SRC) $(COMMON)/accel.c $(
 	$(PRODUCTS)
 FORCE:
 
+# The speedup test on the UART -> build/sw/speedup_board/speedup_board.hex
+.PHONY: speedup_board
+speedup_board: $(BUILD)/speedup_board/speedup_board.elf
+$(BUILD)/speedup_board/speedup_board.elf: $(SW)/c/attn_test.c $(COMMON_SRC) $(COMMON)/accel.c $(COMMON_HDR) $(COMMON)/link.ld
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -DBOARD -DSPEEDUP $(LDFLAGS) -o $@ $(COMMON_SRC) $(COMMON)/accel.c $<
+	$(PRODUCTS)
+
 # CoreMark (third_party/coremark + coremark/core_portme.*), kept out of build/sw so
 # the default lockstep regression does not run it:
 #   make -C sw coremark [CM_ITER=2] [MARCH=rv32i_zicsr]
 #   -> build/coremark/<MARCH>_it<CM_ITER>/coremark.{elf,bin,hex,dis}
+#   CM_BOARD=1 prints on the UART and uses the 62.5 MHz board clock; at least
+#   1500 iterations for a run over 10 s -> build/coremark/board_<MARCH>_it<N>/
 CM_DIR   = $(ROOT)/third_party/coremark
 CM_ITER ?= 2
-CM_OUT   = $(ROOT)/build/coremark/$(MARCH)_it$(CM_ITER)
+CM_BOARD ?=
+CM_OUT   = $(ROOT)/build/coremark/$(if $(CM_BOARD),board_)$(MARCH)_it$(CM_ITER)
 CM_SRC   = $(addprefix $(CM_DIR)/,core_list_join.c core_main.c core_matrix.c core_state.c \
              core_util.c) $(SW)/coremark/core_portme.c
 CM_OPT   = -O2
 CM_FLAGS = $(ARCH) $(CM_OPT) -ffreestanding -nostdlib -I$(SW)/coremark -I$(CM_DIR) -I$(COMMON) \
-           -DITERATIONS=$(CM_ITER) -DFLAGS_STR='"$(CM_OPT) -march=$(MARCH)"'
+           -DITERATIONS=$(CM_ITER) -DFLAGS_STR='"$(CM_OPT) -march=$(MARCH)"' \
+           $(if $(CM_BOARD),-DBOARD -DCLOCK_HZ=62500000u)
 
 .PHONY: coremark
 coremark: $(CM_OUT)/coremark.elf

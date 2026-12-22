@@ -1,13 +1,28 @@
 # CoreMark on p2-riscv-soc
 
-**Not an official or certified CoreMark score.** The EEMBC run rules ask for at
-least 10 s of timed execution and a reported, reproducible setup; these are
-2-iteration runs in RTL simulation (lockstep against the ISS), so CoreMark itself
-prints `ERROR! Must execute for at least 10 secs` and `Errors detected`. The
-CRC checks pass. The figure below is CoreMark/MHz computed from the measured
-cycle count.
+**Not an official or certified CoreMark score.** CoreMark/MHz below is computed
+from the measured cycle count.
 
-## Result (2026-11-09)
+## On the Nexys A7-100T (2026-12-22)
+
+Core at 62.5 MHz, programs loaded over JTAG, output on the USB serial port
+(evidence/vivado_nexys_a7_accel/board_uart.txt). Both runs are longer than the
+10 s the run rules ask for, and CoreMark prints `Correct operation validated`.
+
+| build | iterations | timed cycles | time | iterations/s | CoreMark/MHz |
+|---|---|---|---|---|---|
+| `-march=rv32im_zicsr` | 2,000 | 882,302,475 | 14.1 s | 141.7 | 2.267 |
+| `-march=rv32i_zicsr` | 1,000 | 1,039,645,575 | 16.6 s | 60.1 | 0.962 |
+
+```
+make -C sw coremark CM_BOARD=1 CM_ITER=2000
+vivado -mode batch -source fpga/jtag_debug.tcl -tclargs <soc.bit> build/coremark/board_rv32im_zicsr_it2000/coremark.hex 20
+```
+
+## In simulation (2026-11-09)
+
+These are 2-iteration runs, far below 10 s, so CoreMark itself prints `ERROR!
+Must execute for at least 10 secs` and `Errors detected`. The CRC checks pass.
 
 `soc_top` RTL in Verilator, every retired instruction checked against
 `model/rv32_iss.py` (tb/soc lockstep), 2 iterations, 2K performance-run
@@ -27,8 +42,7 @@ CoreMark's own CRC check found no error. Whole run including setup and output:
 
 Timer: TIMER `mtime` low word, one tick per clock cycle, read in
 `start_time`/`stop_time`, so ticks are core cycles (memory has no wait states:
-code and data in the on-chip RAM). At the board's 100 MHz that would be
-about 226 iterations/s with M; the run was not done on the board.
+code and data in the on-chip RAM). The board runs above use the same timer.
 
 ## How to reproduce
 
