@@ -67,15 +67,25 @@ under `build/` (gitignored), and each doc says how to rerun.
 | sky130 place and route (core) | OpenROAD RTL-to-GDS at 10 ns: 119.8 MHz signoff, 25.7k cells, 0.43 mm^2 die, 22.5 mW; 0 DRC, antenna or slew/cap violations (pd/README.md) |
 | DFT | Scan chain plus SAT-based stuck-at ATPG on the core, 98.4% of 117,684 collapsed faults with 3,881 patterns; peripherals 93.6 to 99.3%; chains verified in simulation (dft/README.md) |
 | Performance model | C++ model, calibrated on directed tests. It predicts held-out programs and CoreMark within 0.6% of RTL cycles at about 70 M instructions/s (docs/perf_model.md). |
-| Nexys A7-100T (Vivado 2026.1) | Full SoC with the accelerator (`ACCEL=1`) meets timing: SoC clock 62.5 MHz with +1.05 ns (about 67 MHz), accelerator clock 50 MHz with +4.42 ns, JTAG met, hold met; 0 DRC errors, bitstream written. 14.5k LUTs (23%), 8.8k FFs, 56 of 240 DSP48, 21 BRAM tiles (evidence/vivado_nexys_a7_accel/). |
+| Nexys A7-100T (Vivado 2026.1) | Full SoC with the accelerator (`ACCEL=1`) meets timing: SoC clock 62.5 MHz with +1.05 ns (about 67 MHz), accelerator clock 50 MHz with +4.42 ns, JTAG met, hold met; 0 DRC errors. On the board, `attn_test` passes: 0 mismatches at N = 4, 16 and 64, and the accelerator takes the same cycle counts as in simulation (173, 881, 6,593). 14.5k LUTs (23%), 8.8k FFs, 56 of 240 DSP48, 21 BRAM tiles (evidence/vivado_nexys_a7_accel/). |
 | Nexys A7-100T (openXC7: yosys + nextpnr) | Full SoC with the accelerator (`ACCEL=1 bash fpga/openxc7/build.sh`, xc7a100tcsg324-1, 2026-12-07): routes, nextpnr timing met at SoC 62.5 MHz (74.1 MHz max) and accelerator 50 MHz; 20.7k LUTs (16%), 8.7k FFs, 88 of 240 DSP48, 22 BRAM; 3.8 MB bitstream. nextpnr estimate only. |
 
 <p align="center"><img src="docs/img/fpga_floorplan_nexys_a7.png" width="640" alt="Vivado placement on the Nexys A7-100T coloured by block"></p>
 
 <sub>Vivado placement of the full SoC on the Nexys A7-100T: logic slices, DSPs (diamonds) and block RAMs coloured by the block that uses them (`scripts/fpga_floorplan.tcl`, `scripts/fpga_floorplan.py`).</sub>
 
-Not done: running on the board (Nexys A7-100T). The board firmware (`make board`) is checked in simulation by decoding
-the UART pin: three accelerator runs with 0 mismatches, then PASS. The FPGA-only parts (BSCANE2 JTAG, BUFGCE clock gate) are linted and
+The board firmware (`make board`) runs on the Nexys A7-100T and prints this on
+the USB serial port (evidence/vivado_nexys_a7_accel/board_uart.txt):
+
+```
+attn_test: N=4 poll, 64 bytes, 0 mismatches, 173 accel cycles (expected 173)
+attn_test: N=16 irq, 256 bytes, 0 mismatches, 881 accel cycles (expected 881)
+attn_test: N=64 poll, 1024 bytes, 0 mismatches, 6593 accel cycles (expected 6593)
+attn_test: PASS
+```
+
+Simulation checks the same text by decoding the UART pin. Not run on the board
+yet: CoreMark, JTAG debug and BIST. The FPGA-only parts (BSCANE2 JTAG, BUFGCE clock gate) are linted and
 elaborated against the Xilinx cell library but not simulated. Nothing here
 is taped out.
 

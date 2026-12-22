@@ -1,0 +1,4 @@
+attn_test: N=4 poll, 64 bytes, 0 mismatches, 173 accel cycles (expected 173)
+attn_test: N=16 irq, 256 bytes, 0 mismatches, 881 accel cycles (expected 881)
+attn_test: N=64 poll, 1024 bytes, 0 mismatches, 6593 accel cycles (expected 6593)
+attn_test: PASS
